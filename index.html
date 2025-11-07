@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>📏 Length Conversion Challenge</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body {
+    margin: 0;
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(135deg,#89f7fe,#66a6ff);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px;
+  }
+  #game, #resultScreen {
+    background: rgba(255,255,255,0.95);
+    border-radius: 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    padding: 28px;
+    width: 760px;
+    max-width: 96%;
+    text-align: left;
+    display: none;
+    flex-direction: column;
+    gap: 18px;
+  }
+  h1 {
+    font-size: 28px;
+    background: linear-gradient(90deg,#ff512f,#dd2476);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    font-weight:800;
+    margin:0 0 12px 0;
+    text-align:center;
+  }
+  .question {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 6px 0;
+  }
+  input.answerInput {
+    width: 120px;
+    padding:6px 8px;
+    font-size:16px;
+    margin-left: 8px;
+  }
+  button {
+    padding:10px 16px;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+    cursor:pointer;
+    background:linear-gradient(135deg,#f6d365,#fda085);
+    color:#111;
+    font-weight:600;
+  }
+  button:hover { transform: translateY(-2px); }
+  .feedback {
+    font-weight:700;
+    margin-top:6px;
+  }
+  .correct { color:green; }
+  .wrong { color:red; }
+</style>
+</head>
+<body>
+
+<div id="game">
+  <h1>📏 Length Conversion Challenge</h1>
+  <form id="worksheetForm"></form>
+  <button type="button" onclick="submitWorksheet()">Submit Answers</button>
+</div>
+
+<div id="resultScreen">
+  <h1>📊 Your Results</h1>
+  <div id="feedback"></div>
+  <div style="margin-top:16px;">
+    <button onclick="restartWorksheet()">Restart Worksheet</button>
+  </div>
+</div>
+
+<script>
+// Pool of questions with their answers
+const questionPool = [
+  {q:"Convert 3.5 km to meters:", a:3500, unit:"m"},
+  {q:"Convert 1200 m to km:", a:1.2, unit:"km"},
+  {q:"Convert 450 cm to meters:", a:4.5, unit:"m"},
+  {q:"Convert 0.75 m to cm:", a:75, unit:"cm"},
+  {q:"Convert 2500 mm to meters:", a:2.5, unit:"m"},
+  {q:"Convert 8.2 km to meters:", a:8200, unit:"m"},
+  {q:"Convert 3.6 m to mm:", a:3600, unit:"mm"},
+  {q:"Convert 0.02 km to meters:", a:20, unit:"m"},
+  {q:"Convert 5000 cm to meters:", a:50, unit:"m"},
+  {q:"Convert 7 m to cm:", a:700, unit:"cm"},
+  {q:"Convert 15 km to meters:", a:15000, unit:"m"},
+  {q:"Convert 0.5 m to mm:", a:500, unit:"mm"},
+  {q:"Convert 250 cm to meters:", a:2.5, unit:"m"},
+  {q:"Convert 0.08 km to meters:", a:80, unit:"m"},
+  {q:"Convert 1200 mm to meters:", a:1.2, unit:"m"}
+];
+
+let currentQuestions = [];
+
+function shuffleArray(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+}
+
+function generateWorksheet(){
+  const form = document.getElementById('worksheetForm');
+  form.innerHTML = '';
+  shuffleArray(questionPool);
+  currentQuestions = questionPool.slice(0,10); // pick 10 random questions
+
+  currentQuestions.forEach((q,i)=>{
+    const div = document.createElement('div');
+    div.className='question';
+    div.innerHTML = `${i+1}. ${q.q} <input type="number" class="answerInput" name="q${i+1}" placeholder="${q.unit}">`;
+    form.appendChild(div);
+  });
+}
+
+function submitWorksheet(){
+  const form = document.getElementById('worksheetForm');
+  const feedbackEl = document.getElementById('feedback');
+  let score = 0;
+  feedbackEl.innerHTML = '';
+
+  currentQuestions.forEach((q,i)=>{
+    const val = parseFloat(form[`q${i+1}`].value);
+    const correctClass = (val === q.a) ? 'correct' : 'wrong';
+    if(val === q.a) score++;
+    feedbackEl.innerHTML += `<div class="${correctClass}">${i+1}. Your answer: ${val || 'N/A'} → Correct: ${q.a} ${q.unit}</div>`;
+  });
+
+  feedbackEl.innerHTML += `<h3>✅ Total Score: ${score} / 10</h3>`;
+  document.getElementById('game').style.display='none';
+  document.getElementById('resultScreen').style.display='flex';
+}
+
+function restartWorksheet(){
+  generateWorksheet();
+  document.getElementById('resultScreen').style.display='none';
+  document.getElementById('game').style.display='flex';
+}
+
+// Initialize first worksheet
+generateWorksheet();
+document.getElementById('game').style.display='flex';
+</script>
+
+</body>
+</html>
